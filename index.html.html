@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Bancario Avanzado</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #2d3748;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            max-width: 750px;
+            width: 100%;
+        }
+        h1 {
+            color: #1a365d;
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #3182ce;
+            padding-bottom: 12px;
+        }
+        .dialogo {
+            background-color: #f7fafc;
+            border-left: 6px solid #3182ce;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 4px 12px 12px 4px;
+            font-size: 16px;
+            line-height: 1.6;
+            min-height: 100px;
+        }
+        .opciones {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        button {
+            background-color: #ffffff;
+            color: #2b6cb0;
+            border: 2px solid #e2e8f0;
+            padding: 14px 20px;
+            font-size: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-weight: 500;
+        }
+        button:hover {
+            background-color: #ebf8ff;
+            border-color: #3182ce;
+            transform: translateX(5px);
+        }
+        .btn-fin {
+            background-color: #e53e3e;
+            color: white;
+            text-align: center;
+            border: none;
+            margin-top: 15px;
+        }
+        .btn-fin:hover {
+            background-color: #c53030;
+            color: white;
+            transform: none;
+        }
+        strong {
+            color: #2c5282;
+        }
+        .alerta {
+            color: #9b2c2c;
+            font-weight: bold;
+            background-color: #fff5f5;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #fed7d7;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏛️ Simulador de Operaciones y Servicio Bancario</h1>
+    <div id="pantalla-dialogo" class="dialogo">
+        <!-- El texto largo se inyecta aquí -->
+    </div>
+    <div id="contenedor-opciones" class="opciones">
+        <!-- Opciones dinámicas -->
+    </div>
+</div>
+
+<script>
+    const pantalla = document.getElementById("pantalla-dialogo");
+    const contenedorOpciones = document.getElementById("contenedor-opciones");
+
+    const historia = {
+        inicio: {
+            texto: "Entras a la sucursal bancaria principal en una mañana bastante concurrida. El murmullo de la gente y el sonido de las contadoras de billetes llenan el aire. Justo al lado del dispensador de turnos, te recibe cordialmente el <strong>ASESOR DE BIENVENIDA</strong> con una postura impecable.<br><br><strong>Asesor de Bienvenida:</strong> 'Muy buenos días, estimado cliente. Es un verdadero placer tenerlo hoy en nuestra sucursal. Para agilizar su atención y asignarle el módulo correcto en nuestro sistema, por favor indíqueme: ¿qué tipo de requerimiento o transacción financiera viene a gestionar hoy con nosotros?'",
+            opciones: [
+                { texto: "💼 Vengo a realizar un trámite operativo en taquilla de cajas (Consignación, retiro en efectivo, pago de servicios públicos o impuestos estatales).", destino: "caja_menu" },
+                { texto: "📈 Necesito asesoría especializada para la apertura de productos, cuentas de ahorro o un portafolio de inversión a mediano plazo.", destino: "asesor_menu" },
+                { texto: "🚨 ¡Vengo sumamente molesto! Exijo radicar una PQR formal de inmediato porque me aplicaron unos cobros de comisiones que considero un total abuso.", destino: "cliente_dificil_inicio" }
+            ]
+        },
+        
+        // --- RUTA DE CAJAS ---
+        caja_menu: {
+            texto: "El asesor te entrega un tiquete digitalizado con el código C-42. Te diriges a las sillas de espera y, tras unos diez minutos, la pantalla electrónica se ilumina y una voz automatizada anuncia tu turno. Te aproximas a la ventanilla blindada de la Caja 3, donde el <strong>CAJERO</strong> te saluda formalmente detrás del vidrio.<br><br><strong>Cajero:</strong> 'Muy buenas tardes, bienvenido a la ventanilla de servicios corporativos. Mi nombre es Carlos. Por seguridad, antes de iniciar, le solicito que mantenga sus pertenencias abajo de la barra. Cuénteme, ¿cuál de sus transacciones del día de hoy vamos a procesar primero?'",
+            opciones: [
+                { texto: "💵 Deseo realizar un depósito en efectivo a una cuenta de terceros y un retiro personal con mi tarjeta de débito.", destino: "caja_efectivo" },
+                { texto: "🧾 Vengo a poner al día unas obligaciones: liquidar las facturas de servicios del mes e impuestos prediales de mi vivienda.", destino: "caja_impuestos" },
+                { texto: "🔄 Necesito emitir una transferencia interbancaria de fondos de fondos de alta cuantía hacia una entidad externa.", destino: "caja_transferencia" }
+            ]
+        },
+        caja_efectivo: {
+            texto: "<strong>Cajero:</strong> 'Entendido. Procedamos primero con la consignación; por favor coloque el dinero en la bandeja pasacrepuscular junto con el número de cuenta de destino escrito claramente. Déjeme contar el efectivo en la máquina... perfecto, hay un total de 1.500 dólares en billetes auténticos. Ahora, para su retiro personal, deslice su tarjeta de débito por el datáfono, digite su clave de cuatro dígitos con total confidencialidad y no olvide confirmar el monto en la pantalla.'<br><br>Escuchas el conteo del dinero. El cajero te pasa los billetes solicitados junto con los comprobantes sellados físicamente. 'Operaciones aplicadas de forma exitosa en el core del banco, aquí tiene sus soportes.'",
+            opciones: [{ texto: "👉 Continuar con el proceso", destino: "venta_cruzada_caja" }]
+        },
+        caja_impuestos: {
+            texto: "<strong>Cajero:</strong> 'De acuerdo, permítame los formularios físicos de los impuestos prediales y los recibos de los servicios públicos. Déjeme verificar que los códigos de barras estén nítidos para el lector óptico... Muy bien, el sistema ya leyó los convenios gubernamentales de recaudación. El total acumulado a debitar asciende a 450 dólares. ¿Hará el pago en efectivo o prefiere cargarlo directamente a su cuenta de ahorros vinculada?'<br><br>Tras procesar la transacción, el cajero timbra mecánicamente cada documento. 'Perfecto, aquí tiene sus facturas debidamente selladas y validadas con el timbre digital de Tesorería. Todo ha quedado saldado en línea.'",
+            opciones: [{ texto: "👉 Continuar con el proceso", destino: "venta_cruzada_caja" }]
+        },
+        caja_transferencia: {
+            texto: "<strong>Cajero:</strong> 'Para transferencias de fondos hacia otras entidades bancarias por montos elevados, la normativa vigente de prevención de lavado de activos nos exige la validación biométrica de su identidad. Por favor, coloque su huella dactilar derecha en el lector digital que tiene a su lado... Excelente, identidad confirmada. Ahora bien, este tipo de transferencias ACH interbancarias suelen presentar un tiempo de compensación de 4 a 12 horas hábiles dependiendo de los ciclos del Banco Central. ¿Está de acuerdo con los tiempos de tránsito de los recursos?'<br><br>Digita rápidamente los datos en su computadora y el sistema emite un pitido de aprobación. 'Listo, la transferencia ha sido enviada a la cámara de compensación. Aquí tiene su número de rastreo único.'",
+            opciones: [{ texto: "👉 Continuar con el proceso", destino: "venta_cruzada_caja" }]
+        },
+
+        // --- VENTA CRUZADA EN CAJA ---
+        venta_cruzada_caja: {
+            texto: "Antes de que comiences a guardar tus documentos en la cartera, notas que el <strong>CAJERO</strong> se detiene a mirar fijamente una alerta parpadeante de color naranja en la esquina inferior de su monitor corporativo.<br><br><strong>Cajero (Venta Cruzada):</strong> 'Don/Doña Cliente, aprovechando que el sistema central acaba de actualizar su perfil transaccional, me salta una notificación muy importante de la gerencia de producto. Usted califica con un score crediticio excelente y tiene preaprobada una <i>Tarjeta de Crédito Signature Black</i> con un cupo de alta denominación y exoneración total de cuota de manejo por los próximos 14 meses. Es un beneficio exclusivo que solo se le otorga al 5% de nuestros usuarios. Como veo que el área de asesoría comercial tiene un espacio libre justo ahora, ¿le gustaría que lo haga pasar de inmediato para firmar la entrega y que salga de aquí con su tarjeta VIP en mano?'",
+            opciones: [
+                { texto: "👍 Me parece una propuesta muy atractiva y oportuna. Por favor, hazme pasar con el asesor comercial.", destino: "asesor_menu" },
+                { texto: "👎 No, la verdad en este momento no me interesa adquirir más deudas y tengo prisa. Solo dame mis comprobantes.", destino: "fin_caja_amable" }
+            ]
+        },
+        fin_caja_amable: {
+            texto: "<strong>Cajero:</strong> 'Entiendo perfectamente, su tiempo es sumamente valioso para nosotros y no quiero demorarlo. De igual forma, recuerde que esta oferta preaprobada mantendrá su vigencia en su banca móvil por si cambia de opinión durante la semana. Le agradezco muchísimo haber utilizado nuestros servicios el día de hoy, fue un placer atenderle. ¡Que tenga un excelente y muy productivo día!'<br><br>Te retiras pacíficamente de la sucursal por las puertas automáticas.",
+            opciones: [{ texto: "🔄 Reiniciar simulación desde el inicio", destino: "inicio" }]
+        },
+
+        // --- RUTA DE ASESORÍA Y APERTURA DE CUENTAS ---
+        asesor_menu: {
+            texto: "Te diriges a la zona de cubículos personalizados, un espacio mucho más silencioso y alfombrado. El <strong>ASESOR COMERCIAL</strong> se pone de pie, te ofrece una sonrisa corporativa cálida y te extiende la mano para invitarte a tomar asiento en una cómoda silla ergonómica.<br><br><strong>Asesor Comercial:</strong> 'Muy buenas tardes, qué gusto tenerlo por aquí en mi módulo. Mi nombre es Santiago. He estado revisando su vinculación general con nuestro grupo financiero y veo que posee un excelente historial. Cuénteme detalladamente, ¿cuál es el objetivo financiero que busca alcanzar hoy? ¿Desea estructurar una cuenta para mitigar sus gastos diarios o busca un producto de inversión para rentabilizar su capital excedente?'",
+            opciones: [
+                { texto: "📄 Deseo realizar la apertura formal de una Cuenta de Ahorros tradicional de nómina o personal, que no me genere sobrecostos ocultos.", destino: "asesor_ahorros" },
+                { texto: "💰 Dispongo de un capital ahorrado y busco invertirlo de forma segura en un Certificado de Depósito a Término (CDT) a un plazo fijo de 180 días.", destino: "asesor_cdt" }
+            ]
+        },
+        asesor_ahorros: {
+            texto: "<strong>Asesor Comercial:</strong> 'Excelente decisión. Nuestra Cuenta de Ahorros Premium es ideal para usted. No requiere de saldos mínimos obligatorios para permanecer activa, le otorga transferencias interbancarias ilimitadas a costo cero desde la app móvil y le permite disponer de hasta 5 retiros mensuales gratuitos en cualquier cajero de la red nacional. Para formalizar la apertura, requiero digitalizar su documento de identidad en este escáner de alta resolución y que me colabore diligenciando este breve formulario de declaración de origen de fondos por normativas gubernamentales. Es un proceso estándar que nos tomará menos de tres minutos.'<br><br>El asesor digita con agilidad tus datos y la impresora emite el contrato definitivo. '¡Perfecto! La cuenta ha quedado asignada. Aquí tiene su tarjeta de débito provisional lista para ser activada en el cajero automático.'",
+            opciones: [{ texto: "👉 Continuar al siguiente nivel corporativo", destino: "escalamiento_subgerente" }]
+        },
+        asesor_cdt: {
+            texto: "<strong>Asesor Comercial:</strong> 'Es el momento perfecto para blindar su capital. Debido a las recientes políticas macroeconómicas y los ajustes de tasas del Banco Central, hoy tenemos una tasa de rendimiento preferencial histórica del 11.5% efectivo anual para inversiones a 180 días. Esto significa que su dinero estará generando utilidades constantes con riesgo cero, ya que contamos con el respaldo del seguro de depósitos estatal. Permítame estructurar la simulación en pantalla: si ingresamos su capital hoy, al vencimiento del plazo usted estará retirando el capital neto más una ganancia neta garantizada. ¿Procedemos a realizar el débito de los fondos para emitir su título valor desmaterializado?'<br><br>Confirmas la operación. El asesor imprime un certificado detallado con sellos de seguridad. 'Felicidades, ha tomado una decisión financiera sumamente inteligente para proteger su patrimonio frente a la inflación.'",
+            opciones: [{ texto: "👉 Continuar al siguiente nivel corporativo", destino: "escalamiento_subgerente" }]
+        },
+        escalamiento_subgerente: {
+            texto: "El asesor imprime el papeleo final, pero antes de despedirse, observa los números globales de tu perfil y te pide un instante con un gesto de cortesía.<br><br><strong>Asesor Comercial:</strong> 'Don/Doña Cliente, dado el volumen transaccional de su nueva cuenta y el excelente perfil patrimonial que maneja, nuestro sistema me indica que califica de manera inmediata para el segmento de Banca Preferencial VIP. Me gustaría aprovechar que nuestro <strong>SUBGERENTE COMERCIAL</strong> de la oficina se encuentra libre en este momento para presentárselo personalmente. Él puede autorizar de forma inmediata beneficios de tasas especiales que yo no tengo permitidos en mi módulo.'<br><br>Te guía hacia una oficina privada con acabados de madera. El Subgerente se levanta de su escritorio y te recibe con gran solemnidad.<br><br><strong>Subgerente Comercial:</strong> 'Estimado cliente, es un auténtico honor darle la bienvenida oficial a nuestro círculo preferencial. He estado validando la documentación que aprobó con Santiago y, en virtud de su lealtad, he firmado digitalmente una resolución especial: a partir de este momento, se le asignará un asesor financiero patrimonial exclusivo para sus llamadas, prioridad absoluta en filas de cualquier sucursal y un portafolio de seguros contra fraudes totalmente bonificado y exento de IVA por este año. Queremos asegurarnos de que su experiencia con nosotros sea de primer nivel. Bienvenido a la verdadera banca selecta.'",
+            opciones: [{ texto: "🏁 Concluir exitosamente la simulación VIP", destino: "inicio" }]
+        },
+
+        // --- RUTA DE CLIENTE DIFÍCIL Y PQR ---
+        cliente_dificil_inicio: {
+            texto: "<div class='alerta'>⚠️ ESCENARIO DE CRISIS: CONTROL DE EMOCIONES Y MANEJO DE CLIENTE IRRITADO</div>Irrumpes en el área de atención con paso firme, el rostro desencajado por la rabia y elevando notablemente el tono de voz. Varios clientes del hall se giran a mirarte con incomodidad. El <strong>ASESOR DE BIENVENIDA</strong> detecta la tensión de inmediato, da un paso al frente para interceptarte de forma pacífica, manteniendo las manos visibles y un lenguaje corporal neutral y sumiso.<br><br><strong>Cliente (Tú):</strong> '¡Esto es el colmo del descaro y un robo descarado! Me acabo de fijar en mi extracto virtual y me han debitado 85 dólares bajo el concepto de una comisión de manejo administrativa que yo jamás solicité ni aprobé. ¡O me dan una respuesta real ahora mismo o cancelo absolutamente todos mis productos y me llevo mi dinero a la competencia! ¡Exijo hablar con el jefe de esta oficina ya mismo!'<br><br><strong>Asesor de Bienvenida:</strong> 'Señor, comprendo perfectamente la molestia que le genera ver cargos imprevistos en su estado de cuenta; usted tiene toda la razón en exigir una aclaración inmediata. Les pido una disculpa a nombre de la institución. Por favor, acompáñeme de este lado para no exponer sus datos personales ante toda la sala. Procederé a radicar de inmediato su PQR formal en nuestro sistema bajo el radicado de urgencia PQR-992. Debido a la gravedad del cobro erróneo, lo haré pasar directamente a la oficina de la alta gerencia para que se revise su caso de raíz.'",
+            opciones: [{ texto: "🚶‍♂️ Entrar a la oficina del Gerente de la Sucursal", destino: "oficina_gerente" }]
+        },
+        oficina_gerente: {
+            texto: "El asesor toca suavemente la puerta de la oficina principal. Al entrar, el ambiente cambia: el ruido exterior desaparece. El <strong>GERENTE DE LA SUCURSAL</strong>, un ejecutivo de mucha experiencia, interrumpe de inmediato la lectura de sus informes en la computadora, se pone de pie con total calma, te mira directamente a los ojos con empatía profunda y te hace un gesto hacia los sofás de cuero de su oficina.<br><br><strong>Gerente de la Sucursal:</strong> 'Muy buenos días. Por favor, pase adelante y tome asiento. Me informa el asesor que ha tenido un inconveniente bastante desagradable con sus comisiones. Antes de que empecemos a revisar los números en el sistema, dígame: ¿le gustaría aceptar un café, un vaso de agua o prefiere que vayamos directamente al grano? Lamento profundamente la frustración que esto le ha causado; mi prioridad absoluta en este momento es que usted no salga de esta oficina sin una solución definitiva y justa. Cuénteme detalladamente, ¿cómo y cuándo se percató de la anomalía?'",
+            opciones: [
+                { texto: "🗣️ (Decides calmarte ante su trato respetuoso) 'Está bien, hablemos. Me percaté esta mañana por la app. Es un cargo recurrente por un seguro de vida que yo rechacé explícitamente el mes pasado.'", destino: "gerente_solucion_calma" },
+                { texto: "💥 (Mantienes una postura hostil y defensiva) '¡No me interesa su café ni sus cortesías baratas! Lo único que me importa es que me devuelvan mis 85 dólares en este maldito instante o procedo a cerrar mi cuenta de inmediato.'", destino: "gerente_solucion_critica" }
+            ]
+        },
+        gerente_solucion_calma: {
+            texto: "El <strong>GERENTE</strong> asiente con la cabeza mientras digita rápidamente tu número de documento en su terminal privada, analizando las trazas de auditoría del sistema.<br><br><strong>Gerente de la Sucursal:</strong> 'Agradezco enormemente que me explique la situación con esa claridad, eso me facilita rastrear el error. Analizando las bitácoras del sistema del mes pasado, veo con total claridad que el asesor en entrenamiento que lo atendió cometió un error involuntario de digitación al momento de guardar los cambios, lo que provocó que el sistema central disparara la póliza de forma automática. Esto es un error 100% de nuestra responsabilidad y no de usted. En este preciso momento estoy procediendo a realizar el reverso manual y la cancelación definitiva del seguro. El dinero ya se encuentra disponible nuevamente en su saldo a favor. Adicionalmente, he dejado una nota en su expediente para que esto jamás vuelva a ocurrir. Nuevamente, le reitero mis más sinceras disculpas por las molestias operativas.'<br><br>Tu queja fue resuelta con total profesionalismo gracias a una atención al cliente de alto nivel.",
+            options: [],
+            opciones: [{ texto: "🏁 Finalizar la simulación de crisis", destino: "inicio" }]
+        },
+        gerente_solucion_critica: {
+            texto: "El <strong>GERENTE</strong> mantiene una respiración profunda, no se altera ante tus gritos, aplica técnicas de contención emocional y asiente con un tono de voz sumamente sereno, firme y conciliador.<br><br><strong>Gerente de la Sucursal:</strong> 'Comprendo perfectamente que esté sumamente indignado; el dinero de nuestros clientes es sagrado y un error de nuestra parte altera la confianza que ha depositado en nosotros. No voy a justificar lo injustificable: el cobro es un error de nuestro sistema de automatización de pólizas. Sé que su tiempo vale oro y que exigir el cierre de sus cuentas es una reacción completamente natural ante este mal rato. Sin embargo, no me gustaría perder a un cliente tan valioso como usted por una falla técnica interna. Escúcheme: ya he ejecutado el reverso inmediato de los 85 dólares, el cual puede verificar en su aplicación móvil ahora mismo. Pero como sé que eso solo repara el dinero y no el mal rato, he autorizado de forma extraordinaria la exoneración total de los costos transaccionales de todas sus cuentas por los próximos 12 meses, junto con una membresía preferencial para que nunca vuelva a hacer una fila. Le pido nos dé la oportunidad de demostrarle que este error no define la calidad de nuestro banco.'<br><br>Ante una compensación económica tan agresiva y una actitud tan impecable del líder del banco, tu molestia disminuye sensiblemente. El cliente fue retenido con éxito.",
+            opciones: [{ texto: "🏁 Finalizar la simulación de crisis extrema", destino: "inicio" }]
+        }
+    };
+
+    function irAEscena(nodoId) {
+        const nodo = historia[nodoId];
+        pantalla.innerHTML = nodo.texto;
+        contenedorOpciones.innerHTML = "";
+
+        nodo.opciones.forEach(opcion => {
+            const boton = document.createElement("button");
+            boton.innerHTML = opcion.texto;
+            
+            if (opcion.destino === "inicio") {
+                boton.classList.add("btn-fin");
+            }
+            
+            boton.onclick = () => irAEscena(opcion.destino);
+            contenedorOpciones.appendChild(boton);
+        });
+    }
+
+    // Inicializar el sistema en la primera escena
+    irAEscena("inicio");
+</script>
+
+</body>
+</html>
